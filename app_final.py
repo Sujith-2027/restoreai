@@ -351,8 +351,8 @@ def get_nearby_places(city, user_lat, user_lon, device_name, repairability, area
     # ── If no GPS co-ords, geocode city name via free Nominatim ─────────────
     if not user_lat or not user_lon:
         try:
-            geo_url = (f"https://nominatim.openstreetmap.org/search"
-                       f"?q={urllib.parse.quote(", ".join(filter(None, [area, city, "India"])))}&format=json&limit=1")
+	    geo_url = (f"https://nominatim.openstreetmap.org/search"
+           f"?q={urllib.parse.quote(', '.join(filter(None, [area, city, 'India'])))}&format=json&limit=1")
             geo_r   = req_lib.get(geo_url, timeout=8,
                                   headers={"User-Agent": "ReStoreAI/1.0"})
             geo_data = geo_r.json()

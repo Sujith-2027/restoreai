@@ -209,7 +209,7 @@ a{
 
 </style>
 {% block extra_css %}{% endblock %}
-<link rel="stylesheet" href="/static/css/theme.css">
+<link rel="stylesheet" href="/static/css/theme.css?v=3">
 
 </head>
 
@@ -267,8 +267,8 @@ function toggleTheme(){
     try{localStorage.theme=document.body.classList.contains("dark-mode")?"dark":""}catch(e){}
 }
 try{if(localStorage.theme==="dark")document.body.classList.add("dark-mode")}catch(e){}
-document.querySelectorAll(".tilt").forEach(function(c){
-  c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="rotateX("+(-y*8)+"deg) rotateY("+(x*8)+"deg)"});
+document.querySelectorAll(".tilt,.option-card,.stat-card,.damage-card,.location-card").forEach(function(c){
+  c.addEventListener("pointermove",function(e){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="rotateX("+(-y*8)+"deg) rotateY("+(x*8)+"deg)"});
   c.addEventListener("pointerleave",function(){c.style.transform=""});
 });
 

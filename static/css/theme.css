@@ -26,3 +26,26 @@ input,select,.location-btn,.form-group input{background:var(--bg)!important;bord
 .options-grid{margin:32px 0;gap:24px}.about-section{margin-top:32px;padding:32px}
 @media(max-width:768px){.hero{grid-template-columns:1fr;padding:32px 20px}.chart-grid{grid-template-columns:1fr}.card{padding:20px}.container{padding:0 16px;margin:24px auto}}
 @media(prefers-reduced-motion:reduce){.tilt{transition:none;transform:none!important}}
+
+/* 3D effects */
+body{background:linear-gradient(rgba(250,247,238,.82),rgba(250,247,238,.82)),url(/static/img/wave.jpg) center/cover fixed,#FAF7EE}
+body.dark-mode{background:var(--bg)}
+.scene{perspective:1200px}
+.glass{box-shadow:0 30px 70px rgba(0,0,0,.45);transform-style:preserve-3d}
+.showcase{transform:rotateY(-9deg) rotateX(4deg);padding:18px}
+.shot{position:relative;overflow:hidden;border-radius:14px;transform:translateZ(30px)}
+.shot img{display:block;width:100%}
+.shot::after{content:"";position:absolute;left:0;right:0;height:3px;background:#45CFA8;box-shadow:0 0 18px 6px rgba(69,207,168,.7);animation:scan 2.8s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;transform:translateZ(50px)}
+.chips span{background:#C8F5D4;color:#0D3833;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;animation:float3d 4s ease-in-out infinite;transition:scale .2s}
+.chips span:nth-child(even){animation-delay:-2s}.chips span:hover{scale:1.1}
+@keyframes float3d{50%{translate:0 -7px}}
+.option-card,.stat-card,.damage-card,.location-card,.chart-container,.cost-box,.receipt-box{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease;transform-style:preserve-3d}
+.option-card:hover,.stat-card:hover,.damage-card:hover,.location-card:hover,.chart-container:hover,.cost-box:hover,.receipt-box:hover{box-shadow:0 28px 55px rgba(13,56,51,.24)}
+.chart-container:hover,.cost-box:hover,.receipt-box:hover{transform:translateY(-6px)}
+.option-card>*{transform:translateZ(30px)}
+.btn,button{transition:translate .2s,box-shadow .2s}
+.btn:hover,button:hover{translate:0 -3px;box-shadow:0 10px 22px rgba(13,56,51,.3)}
+@media(prefers-reduced-motion:reduce){.showcase,.chips span,.shot::after,.option-card,.stat-card,.damage-card,.location-card,.chart-container,.cost-box,.receipt-box{animation:none;transition:none;transform:none!important}}
+.option-card .btn{text-align:center}

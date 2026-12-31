@@ -240,8 +240,7 @@ function getLiveLocation() {
         showManualLocation();
         return;
     }
-    navigator.geolocation.getCurrentPosition(
-        function(pos) {
+    function onPosition(pos) {
             var lat = pos.coords.latitude.toFixed(6);
             var lon = pos.coords.longitude.toFixed(6);
             document.getElementById('latitude').value  = lat;
@@ -263,15 +262,30 @@ function getLiveLocation() {
                 }
             })
             .catch(function() {});
-        },
-        function(err) {
-            var msgs = { 1:'Permission denied', 2:'Position unavailable', 3:'Timeout' };
+    }
+    function onFail(err) {
+            var msgs = { 1:'Location is blocked. Allow it from the icon beside the address bar', 2:'Position unavailable', 3:'Timeout' };
             setStatus('GPS failed: ' + (msgs[err.code] || 'Unknown') + '. Enter manually.', 'gps-err');
             showManualLocation();
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+    }
+    // precise fix first; if it times out (common indoors and on laptops), take a network fix
+    navigator.geolocation.getCurrentPosition(onPosition, function(err) {
+        if (err.code === 1) return onFail(err);
+        navigator.geolocation.getCurrentPosition(onPosition, onFail,
+            { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 });
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
 }
+
+
+// typing a place replaces the GPS coordinates
+['#cityInput', '[name=area]'].forEach(function(q){
+    var el = document.querySelector(q);
+    if (el) el.addEventListener('input', function(){
+        document.getElementById('latitude').value = '';
+        document.getElementById('longitude').value = '';
+        setStatus('Using the area and city you typed.', 'gps-ok');
+    });
+});
 
 document.addEventListener('DOMContentLoaded', function() {
     getLiveLocation();

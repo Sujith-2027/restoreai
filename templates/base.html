@@ -209,7 +209,7 @@ a{
 
 </style>
 {% block extra_css %}{% endblock %}
-<link rel="stylesheet" href="/static/css/theme.css?v=3">
+<link rel="stylesheet" href="/static/css/theme.css?v=4">
 
 </head>
 
@@ -268,7 +268,7 @@ function toggleTheme(){
 }
 try{if(localStorage.theme==="dark")document.body.classList.add("dark-mode")}catch(e){}
 document.querySelectorAll(".tilt,.option-card,.stat-card,.damage-card,.location-card").forEach(function(c){
-  c.addEventListener("pointermove",function(e){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="rotateX("+(-y*8)+"deg) rotateY("+(x*8)+"deg)"});
+  c.addEventListener("pointermove",function(e){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(800px) rotateX("+(-y*16)+"deg) rotateY("+(x*16)+"deg) translateZ(12px)"});
   c.addEventListener("pointerleave",function(){c.style.transform=""});
 });
 

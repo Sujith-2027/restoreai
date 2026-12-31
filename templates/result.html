@@ -389,7 +389,7 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
 <div class="map-wrapper">
     <div class="map-overlay">
         <h4>Live Nearby Results</h4>
-        <p>Within 5km radius</p>
+        <p>Near your location</p>
     </div>
     <div id="map"></div>
 </div>
@@ -405,7 +405,7 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
 <div class="card-address">📍 {{ place.address }}</div>
 <div class="card-footer">
     <span class="distance">📏 {{ place.distance }}</span>
-    {% if place.rating != "N/A" %}<span style="font-size:12px;color:#f59e0b;">⭐ {{ place.rating }}</span>{% else %}<span style="font-size:11px;color:var(--muted);">Verified Location</span>{% endif %}
+    {% if place.rating != "N/A" %}<span style="font-size:12px;color:#f59e0b;">⭐ {{ place.rating }} ({{ place.reviews }} reviews, Google)</span>{% else %}<span style="font-size:11px;color:var(--muted);">No rating available</span>{% endif %}
 <a href="{{ place.maps_url }}" target="_blank" class="btn">View Directions</a>
 </div>
 </div>
@@ -437,6 +437,24 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
 
 </div>
 
+{% if nearby_places and nearby_places[0].source == 'google' %}
+<script>
+function initMap(){
+    var me = {lat: {{ user_lat }}, lng: {{ user_lon }}};
+    var map = new google.maps.Map(document.getElementById('map'), {center: me, zoom: 14});
+    var box = new google.maps.LatLngBounds(me);
+    new google.maps.Marker({map: map, position: me, title: 'Your location',
+        icon: {path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: '#16a34a', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3}});
+    {{ nearby_places | tojson }}.forEach(function(p, i){
+        var pos = {lat: p.lat, lng: p.lon};
+        new google.maps.Marker({map: map, position: pos, label: String(i + 1), title: p.name});
+        box.extend(pos);
+    });
+    map.fitBounds(box, 50);
+}
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ maps_browser_key }}&callback=initMap"></script>
+{% else %}
 <link rel="stylesheet" href="/static/leaflet.css">
 <script src="/static/leaflet.js"></script>
 <script>
@@ -459,8 +477,8 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     // Dark tiles via Flask proxy (server fetches from CartoDB)
-    L.tileLayer('/tiles/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://carto.com">CARTO</a> &copy; OpenStreetMap',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
     }).addTo(map);
 
@@ -512,6 +530,7 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
     }
 })();
 </script>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}

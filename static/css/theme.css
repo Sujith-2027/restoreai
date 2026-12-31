@@ -49,3 +49,10 @@ body.dark-mode{background:var(--bg)}
 .btn:hover,button:hover{translate:0 -3px;box-shadow:0 10px 22px rgba(13,56,51,.3)}
 @media(prefers-reduced-motion:reduce){.showcase,.chips span,.shot::after,.option-card,.stat-card,.damage-card,.location-card,.chart-container,.cost-box,.receipt-box{animation:none;transition:none;transform:none!important}}
 .option-card .btn{text-align:center}
+
+/* visible without hover, so phones get it too */
+.showcase{animation:sway 7s ease-in-out infinite alternate}
+.showcase:hover{animation:none}
+@keyframes sway{from{transform:rotateY(-16deg) rotateX(7deg)}to{transform:rotateY(12deg) rotateX(2deg)}}
+.options-grid{perspective:1100px}
+@media(prefers-reduced-motion:reduce){.showcase{animation:none}}

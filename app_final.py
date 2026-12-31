@@ -292,7 +292,45 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
     return R * c
 
-def get_nearby_places(city, user_lat, user_lon, device_name, repairability):
+def google_places(lat, lon, device_name, is_recycle, icon):
+    key = os.environ.get("GOOGLE_PLACES_KEY", "")
+    if not key:
+        return []
+    query = "e-waste recycling centre" if is_recycle else f"{device_name} repair service"
+    try:
+        r = req_lib.post(
+            "https://places.googleapis.com/v1/places:searchText", timeout=10,
+            headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask":
+                     "places.displayName,places.formattedAddress,places.location,places.rating,"
+                     "places.userRatingCount,places.googleMapsUri,places.businessStatus"},
+            json={"textQuery": query, "pageSize": 15, "locationBias": {"circle": {
+                  "center": {"latitude": lat, "longitude": lon}, "radius": 5000.0}}})
+        r.raise_for_status()
+        found = []
+        for p in r.json().get("places", []):
+            if p.get("businessStatus", "OPERATIONAL") != "OPERATIONAL":
+                continue
+            loc = p["location"]
+            d = calculate_distance(lat, lon, loc["latitude"], loc["longitude"])
+            if d > 10:
+                continue
+            rating, n = p.get("rating", 0), p.get("userRatingCount", 0)
+            # few reviews pull a rating towards 3.8; each km costs 0.1
+            score = (rating * n + 3.8 * 20) / (n + 20) - 0.1 * d
+            found.append((score, {
+                "icon": icon, "name": p["displayName"]["text"],
+                "address": p.get("formattedAddress", ""),
+                "distance": f"{int(d*1000)} m" if d < 1 else f"{d:.1f} km",
+                "rating": rating or "N/A", "reviews": n, "source": "google",
+                "maps_url": p.get("googleMapsUri", ""),
+                "lat": loc["latitude"], "lon": loc["longitude"]}))
+        found.sort(key=lambda x: x[0], reverse=True)
+        return [x[1] for x in found[:3]]
+    except Exception as e:
+        print(f"Google Places failed: {e}")
+        return []
+
+def get_nearby_places(city, user_lat, user_lon, device_name, repairability, area=""):
     """
     Find real nearby repair/recycle shops.
     Strategy (all free, no fake data):
@@ -314,7 +352,7 @@ def get_nearby_places(city, user_lat, user_lon, device_name, repairability):
     if not user_lat or not user_lon:
         try:
             geo_url = (f"https://nominatim.openstreetmap.org/search"
-                       f"?q={urllib.parse.quote(city)}&format=json&limit=1")
+                       f"?q={urllib.parse.quote(", ".join(filter(None, [area, city, "India"])))}&format=json&limit=1")
             geo_r   = req_lib.get(geo_url, timeout=8,
                                   headers={"User-Agent": "ReStoreAI/1.0"})
             geo_data = geo_r.json()
@@ -325,6 +363,16 @@ def get_nearby_places(city, user_lat, user_lon, device_name, repairability):
         except Exception as e:
             print(f"⚠️ Nominatim geocode failed: {e}")
             user_lat, user_lon = 19.0760, 72.8777   # Mumbai centre as last resort
+
+    if not user_lat or not user_lon:
+        user_lat, user_lon = 19.0760, 72.8777
+    view_all_url = (f"https://www.google.com/maps/search/"
+                    f"{urllib.parse.quote(search_term)}/@{user_lat},{user_lon},14z")
+
+    # ── BEST: Google Places (needs GOOGLE_PLACES_KEY) ───────────────────────
+    google = google_places(user_lat, user_lon, device_name, is_recycle, icon)
+    if google:
+        return location_type, google, view_all_url
 
     # ── PRIMARY: Overpass OSM (free, global, no API key) ────────────────────
     if is_recycle:
@@ -339,17 +387,16 @@ out body;"""
     else:
         osm_query = f"""[out:json][timeout:15];
 (
-  node["shop"="electronics"](around:5000,{user_lat},{user_lon});
-  node["shop"="mobile_phone"](around:5000,{user_lat},{user_lon});
-  node["shop"="computer"](around:5000,{user_lat},{user_lon});
   node["craft"="electronics_repair"](around:5000,{user_lat},{user_lon});
-  node["shop"="repair"](around:5000,{user_lat},{user_lon});
+  node["shop"~"^(mobile_phone|computer|electronics)$"]["name"~"repair|service|care",i](around:5000,{user_lat},{user_lon});
+  node["shop"~"^(mobile_phone|computer|electronics)$"]["repair"="yes"](around:5000,{user_lat},{user_lon});
 );
 out body;"""
 
     try:
         osm_r    = req_lib.post("https://overpass-api.de/api/interpreter",
-                                data=osm_query, timeout=15)
+                                data=osm_query, timeout=15,
+                                headers={"User-Agent": "ReStoreAI/1.0"})
         elements = [e for e in osm_r.json().get("elements", [])
                     if e.get("tags", {}).get("name")]   # only named, real places
 
@@ -522,7 +569,7 @@ def analyze():
                 info, damage_analysis['overall'],
                 gemini_cost=damage_analysis.get('gemini_cost')
             )
-            location_type, nearby_places, view_all_url = get_nearby_places(city, user_lat, user_lon, info['display_name'], damage_analysis['repairability'])
+            location_type, nearby_places, view_all_url = get_nearby_places(city, user_lat, user_lon, info['display_name'], damage_analysis['repairability'], area=area)
             receipt_number = generate_receipt_number()
             now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -563,6 +610,7 @@ def analyze():
                 location_display=f"{area} {city}".strip() if area else city, nearby_places=nearby_places,
                 view_all_maps_url=view_all_url, user_lat=user_lat, user_lon=user_lon,
                 places_json=json.dumps(nearby_places),
+                maps_browser_key=os.environ.get('GOOGLE_MAPS_BROWSER_KEY', ''),
                 map_query=urllib.parse.quote(f"{info['display_name']} repair {city}"),
                 ai_powered=damage_analysis.get('ai_powered', False),
                 gemini_reasoning=damage_analysis.get('gemini_cost', {}).get('reasoning', '') if damage_analysis.get('gemini_cost') else '')

@@ -1,11 +1,9 @@
 venv/
-models/
 uploads/
+static/uploads/*
+!static/uploads/.gitkeep
 dataset/
 __pycache__/
 *.pyc
-*.pkl
-*.h5
-*.pt
-*.onnx
+*.db
 .env

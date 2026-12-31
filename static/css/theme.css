@@ -1,0 +1,28 @@
+
+:root,body.light-mode{--bg:#FAF7EE;--card:#fff;--text:#0D3833;--muted:#3A544D;--accent:#166454;--nav:#fff;--line:#C2B99E;--soft:#F2EAD3;--lime:#C5F467}
+body.dark-mode{--bg:#092420;--card:#0D3833;--text:#EDF7F2;--muted:#A6CCC2;--accent:#45CFA8;--nav:#071C19;--line:#215950;--soft:#134740}
+body{font-family:Overpass,sans-serif}
+h1,.home-header h1{font-family:'Dancing Script',cursive;background:none;-webkit-text-fill-color:currentColor;color:var(--text);letter-spacing:0}
+nav{position:sticky;top:0;z-index:2000;border-bottom:1px solid var(--line)}
+.nav-container,.nav-links{flex-wrap:wrap;gap:10px}
+.nav-links a{border-radius:99px}.nav-links a:hover{background:var(--soft)}
+.card,.section-card,.stat-card,.chart-container,.damage-card,.cost-box,.receipt-box,.location-card,.option-card,.about-section,.report-container{background:var(--card);border-color:var(--line)!important;color:var(--text);box-shadow:0 12px 32px rgba(13,56,51,.08)}
+.container>.card{background:transparent;border:0!important;box-shadow:none;padding:0}
+.btn,button,.submit-btn,.theme-toggle{background:var(--lime);color:#0D3833!important;border-radius:99px}
+input,select,.location-btn,.form-group input{background:var(--bg)!important;border-color:var(--line)!important;color:var(--text)!important;border-radius:12px}
+.receipt-number{background:var(--soft);font-family:'Source Code Pro',monospace}
+.upload-area{border-color:var(--accent);background:var(--soft);border-radius:24px}
+.footer{border-color:var(--line)}
+.map-wrapper{background:#0A2B27}.map-overlay{color:#EDF7F2;left:12px;top:12px}
+.hero{background:linear-gradient(90deg,#092420 45%,rgba(9,36,32,.55)),url(/static/img/hero.jpeg) center/cover;color:#EDF7F2;border-radius:24px;padding:56px 40px;display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center}
+.hero h1{color:#EDF7F2;font-size:clamp(36px,5vw,52px);line-height:1.15}
+.hero p{margin:18px 0 28px;color:#A6CCC2;line-height:1.6}
+.hero .btn{margin:0 8px 8px 0}
+.scene{perspective:1100px}
+.tilt{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.glass{background:rgba(13,56,51,.88);border:1px solid #215950;border-radius:24px;padding:28px}
+.glass li{margin:10px 0 0 18px}
+.option-card{padding:32px;text-align:left}
+.options-grid{margin:32px 0;gap:24px}.about-section{margin-top:32px;padding:32px}
+@media(max-width:768px){.hero{grid-template-columns:1fr;padding:32px 20px}.chart-grid{grid-template-columns:1fr}.card{padding:20px}.container{padding:0 16px;margin:24px auto}}
+@media(prefers-reduced-motion:reduce){.tilt{transition:none;transform:none!important}}

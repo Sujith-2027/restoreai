@@ -1,7 +1,8 @@
-flask==2.3.0
-tensorflow==2.13.0
-pillow==10.0.0
-opencv-python-headless
-werkzeug==2.3.0
+flask==2.3.3
+werkzeug==2.3.8
+tensorflow-cpu==2.13.1
+numpy
+requests
+pillow==10.4.0
 reportlab==4.0.4
 gunicorn

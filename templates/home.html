@@ -154,21 +154,23 @@
 {% block content %}
 <div class="card">
 
-    <!-- HERO -->
-    <div class="home-header" style="text-align:center;">
-        <h1>ReStoreAI</h1>
-        <p style="text-align:center; margin-left:auto; margin-right:auto;">
-            AI-Powered Device Damage Analysis &amp; Intelligent Repair Recommendation Platform
-        </p>
-        <div style="text-align:center;">
-            <span>97% Accuracy &bull; MobileNetV2 &bull; Real-Time Processing</span>
+    <div class="hero">
+        <div>
+            <h1>Diagnose device damage before you repair.</h1>
+            <p>Upload a photo of your phone, laptop or home appliance. ReStoreAI identifies the device, estimates damage and repair cost, and finds nearby repair shops.</p>
+            <a href="/analyze" class="btn">Start device scan</a>
+            <a href="/analytics" class="btn">View analytics</a>
         </div>
+        <div class="scene"><div class="glass tilt">
+            <h3>Six supported devices</h3>
+            <ul><li>Mobile or tablet</li><li>Laptop</li><li>Television</li><li>Refrigerator</li><li>Air conditioner</li><li>Washing machine</li></ul>
+        </div></div>
     </div>
 
     <!-- OPTIONS -->
     <div class="options-grid">
 
-        <div class="option-card">
+        <div class="option-card tilt">
             <h2>Start Analysis</h2>
             <p>
                 Upload a device image to detect structural damage and receive intelligent repair recommendations powered by deep learning.
@@ -176,7 +178,7 @@
             <a href="/analyze" class="btn">Analyze Device</a>
         </div>
 
-        <div class="option-card">
+        <div class="option-card tilt">
             <h2>Analytics Dashboard</h2>
             <p>
                 Explore advanced insights through interactive charts, performance metrics, and repairability trends.
@@ -184,7 +186,7 @@
             <a href="/analytics" class="btn">View Dashboard</a>
         </div>
 
-        <div class="option-card">
+        <div class="option-card tilt">
             <h2>Model Report</h2>
             <p>
                 Review training performance, architecture details, confusion matrix, and AI evaluation metrics.

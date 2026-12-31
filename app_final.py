@@ -38,7 +38,7 @@ TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 app = Flask(__name__)
-app.secret_key = 'restoreai_secret_2026_fixed'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-key')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg'}
@@ -563,7 +563,6 @@ def analyze():
                 location_display=f"{area} {city}".strip() if area else city, nearby_places=nearby_places,
                 view_all_maps_url=view_all_url, user_lat=user_lat, user_lon=user_lon,
                 places_json=json.dumps(nearby_places),
-                tomtom_key=TOMTOM_API_KEY,
                 map_query=urllib.parse.quote(f"{info['display_name']} repair {city}"),
                 ai_powered=damage_analysis.get('ai_powered', False),
                 gemini_reasoning=damage_analysis.get('gemini_cost', {}).get('reasoning', '') if damage_analysis.get('gemini_cost') else '')

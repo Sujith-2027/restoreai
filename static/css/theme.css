@@ -63,3 +63,9 @@ body.dark-mode{background:var(--bg)}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 a.btn,button.btn,.submit-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;text-align:center}
 .actions .btn{margin:0;min-width:200px}
+
+.card:has(#mainForm){margin-left:auto;margin-right:auto}
+#preview{max-width:100%;max-height:420px;border-radius:14px;margin:0 auto 14px;border:0}
+.upload-area.has-image{display:flex;flex-direction:column;align-items:center;padding:18px}
+.upload-area.has-image>:not(#preview):not(.upload-hint){display:none}
+.upload-area.has-image .upload-hint{background:var(--lime);color:#0D3833;padding:10px 22px;border-radius:99px;font-weight:700}

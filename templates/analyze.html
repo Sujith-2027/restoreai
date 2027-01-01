@@ -139,6 +139,7 @@ input:focus{ outline:none; border-color:var(--accent); }
 <form method="POST" action="/analyze" enctype="multipart/form-data" id="mainForm">
 
 <label for="fileInput" class="upload-area">
+    <img id="preview" alt="Preview of your photo" style="display:none">
     <span class="upload-icon">&#128247;</span>
     <h3>Upload Device Image</h3>
     <p>Take a clear photo of your device showing the damage</p>
@@ -147,7 +148,7 @@ input:focus{ outline:none; border-color:var(--accent); }
     <input type="file" id="fileInput" name="image" accept="image/*" style="display:none" required>
 </label>
 <div id="file-info" style="display:none; text-align:center; margin-top:12px; color:var(--accent); font-size:13px; font-weight:600;"></div>
-<img id="preview" alt="Preview" style="display:none; max-width:100%; margin-top:20px; border-radius:12px; border:2px solid #334155;">
+
 
 <div class="section-card">
     <h3>Device Information</h3>
@@ -215,9 +216,10 @@ document.getElementById('fileInput').addEventListener('change', function(e) {
         reader.readAsDataURL(file);
         // Update upload area to show success state
         var area = document.querySelector('.upload-area');
+        area.classList.add('has-image');
         area.style.borderColor = '#16a34a';
         area.style.background = 'rgba(22,163,74,0.08)';
-        area.querySelector('.upload-hint').textContent = 'Image selected - click to change';
+        area.querySelector('.upload-hint').textContent = '🔄 Change image';
     }
 });
 

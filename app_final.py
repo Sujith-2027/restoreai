@@ -442,7 +442,7 @@ out body;"""
     keywords = (
         ["e-waste recycling center", "scrap dealer electronics", "e-waste disposal"]
         if is_recycle
-        else ["mobile phone repair", "laptop repair shop", "electronics repair center"]
+        else [f"{device_name} repair", "electronics repair"]
     )
     for kw in keywords:
         try:
@@ -456,11 +456,12 @@ out body;"""
             results = tt_r.json().get("results", [])
             if results:
                 places = []
-                for item in results[:3]:
+                for item in sorted(results, key=lambda x: x.get("dist", 0))[:3]:
                     pos   = item.get("position", {})
                     addr  = item.get("address", {})
                     dm    = item.get("dist", 0)
                     ds    = f"{int(dm)} m" if dm < 1000 else f"{dm/1000:.1f} km"
+                    ds   += " (straight line)"
                     lat   = pos.get("lat", user_lat)
                     lon   = pos.get("lon", user_lon)
                     places.append({

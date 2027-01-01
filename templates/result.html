@@ -406,7 +406,7 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
 <div class="card-footer">
     <span class="distance">📏 {{ place.distance }}</span>
     {% if place.rating != "N/A" %}<span style="font-size:12px;color:#f59e0b;">⭐ {{ place.rating }} ({{ place.reviews }} reviews, Google)</span>{% else %}<span style="font-size:11px;color:var(--muted);">No rating available</span>{% endif %}
-<a href="{{ place.maps_url }}" target="_blank" class="btn">View Directions</a>
+<a href="{{ place.maps_url }}" target="_blank" class="btn">🧭 View Directions</a>
 </div>
 </div>
 {% endfor %}
@@ -418,21 +418,21 @@ Save this number to retrieve your report at <a href="/get-report">/get-report</a
     OpenStreetMap doesn't have mapped repair shops in your exact area yet.<br>
     Use the button below to search on Google Maps directly.
   </p>
-  <a href="{{ view_all_maps_url }}" target="_blank" class="btn">Search on Google Maps</a>
+  <a href="{{ view_all_maps_url }}" target="_blank" class="btn">🗺️ Search on Google Maps</a>
 </div>
 {% endif %}
 </div>
 
 <div style="text-align:center;margin-top:20px;">
-<a href="{{ view_all_maps_url }}" target="_blank" class="btn">View All on Google Maps</a>
+<a href="{{ view_all_maps_url }}" target="_blank" class="btn">🗺️ View All on Google Maps</a>
 </div>
 
 </div>
 
 <div class="actions">
-<a href="/download-report/{{ report_id }}" class="btn">Download PDF</a>
-<a href="/analyze" class="btn">Analyze Another</a>
-<a href="/" class="btn">Home</a>
+<a href="/download-report/{{ report_id }}" class="btn">📄 Download PDF</a>
+<a href="/analyze" class="btn">🔄 Analyze Another</a>
+<a href="/" class="btn">🏠 Home</a>
 </div>
 
 </div>

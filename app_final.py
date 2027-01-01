@@ -157,6 +157,8 @@ Analyse this image of a {device_name} that is {device_age} years old.
 
 Return ONLY a valid JSON object (no markdown, no extra text) with these exact keys:
 {{
+  "device": "<main appliance in the photo, exactly one of: Air_Conditioner, Fridge, Laptop, Mobile_Tablet, Television, Washing_machine, other>",
+  "device_confidence": <0-100 integer>,
   "cracks": <0-100 integer, percentage of surface showing cracks or screen damage>,
   "rust": <0-100 integer, percentage showing rust or corrosion>,
   "broken": <0-100 integer, percentage of parts that are broken or missing>,
@@ -166,6 +168,9 @@ Return ONLY a valid JSON object (no markdown, no extra text) with these exact ke
 }}
 
 Rules:
+- The device name above is only a guess from a small classifier. Trust the image instead.
+- If there are several appliances or a pile of them, assess all of them together.
+- Count dents, rust stains, missing doors or parts and dumped condition as damage.
 - Base cost on actual Indian repair market rates (2024-2025).
 - If the device looks undamaged, set cracks/rust/broken all to 0-5.
 - If the image is unclear, estimate conservatively.
@@ -254,6 +259,8 @@ def calculate_damage_analysis(confidence, device_age, image_path=None, device_na
         "overall": overall_damage, "age_impact": age_impact,
         "repairability": repairability, "repairability_class": repairability_class,
         "repairability_icon": repairability_icon, "status_color": status_color,
+        "device": (gemini_result or {}).get("device"),
+        "device_confidence": (gemini_result or {}).get("device_confidence"),
         "gemini_cost": gemini_cost,
         "ai_powered": gemini_cost is not None
     }
@@ -305,6 +312,10 @@ def google_places(lat, lon, device_name, is_recycle, icon):
                      "places.userRatingCount,places.googleMapsUri,places.businessStatus"},
             json={"textQuery": query, "pageSize": 15, "locationBias": {"circle": {
                   "center": {"latitude": lat, "longitude": lon}, "radius": 5000.0}}})
+        if r.status_code in (400, 403):  # demo keys may refuse rating fields
+            r = req_lib.post(r.url, timeout=10, data=r.request.body, headers={
+                **r.request.headers, "X-Goog-FieldMask": "places.displayName,places.formattedAddress,"
+                "places.location,places.googleMapsUri,places.businessStatus"})
         r.raise_for_status()
         found = []
         for p in r.json().get("places", []):
@@ -312,7 +323,7 @@ def google_places(lat, lon, device_name, is_recycle, icon):
                 continue
             loc = p["location"]
             d = calculate_distance(lat, lon, loc["latitude"], loc["longitude"])
-            if d > 10:
+            if d > 5:
                 continue
             rating, n = p.get("rating", 0), p.get("userRatingCount", 0)
             # few reviews pull a rating towards 3.8; each km costs 0.1
@@ -564,6 +575,12 @@ def analyze():
                 image_path=filepath,
                 device_name=info['display_name']
             )
+            seen = damage_analysis.get("device")
+            if seen in DEVICE_INFO and seen != device_key:
+                print(f"Gemini corrected {device_key} -> {seen}")
+                device_key, info = seen, DEVICE_INFO[seen]
+                pred_idx = class_names.index(seen)
+                confidence = float(damage_analysis.get("device_confidence") or 90)
             # FIX: use Gemini's cost estimate when available
             cost_min, cost_max = calculate_repair_cost(
                 info, damage_analysis['overall'],
